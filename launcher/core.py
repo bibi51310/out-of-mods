@@ -409,9 +409,14 @@ def is_game_running():
     """Le jeu tourne-t-il ? (installer UE4SS pendant que le jeu est ouvert est refuse)."""
     import subprocess
     try:
-        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq OutOfOre-Win64-Shipping.exe", "/NH"], capture_output=True, text=True, timeout=10).stdout
+        # Octets bruts (pas text=True) : sur un Windows non francophone/anglophone, le decodage de la sortie de tasklist peut echouer
+        # et `stdout` vaut alors None ("argument of type 'NoneType' is not iterable"). On decode nous-memes, en ignorant les erreurs.
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq OutOfOre-Win64-Shipping.exe", "/NH"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           stdin=subprocess.DEVNULL, timeout=10, creationflags=flags)
+        out = (r.stdout or b"").decode("utf-8", errors="ignore") + (r.stdout or b"").decode("latin-1", errors="ignore")
         return "OutOfOre-Win64-Shipping" in out
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError):
         return False
 
 
@@ -660,6 +665,7 @@ def do_ue4ss_uninstall(plan, log=lambda s: None):
 # Adresse du manifeste de mises a jour (release GitHub la plus recente ; ne repond qu'une fois le depot PUBLIC).
 # Vide = fonction desactivee (l'interface l'indique). `OOLAUNCHER_UPDATE_URL` permet de tester avec un serveur local (voir ALLOW_ENV).
 UPDATE_MANIFEST_URL = "https://github.com/bibi51310/out-of-mods/releases/latest/download/updates.json"
+DISCORD_URL = "https://discord.gg/CkP5c8cpz4"            # ouvert dans le navigateur, seulement sur clic ; le launcheur ne se connecte pas lui-meme
 ALLOW_ENV = "OOLAUNCHER_ALLOW_HOST"       # developpement / tests uniquement : autorise explicitement UN hote supplementaire (http accepte pour lui)
 MANIFEST_MAX_BYTES = 256 * 1024
 

@@ -37,7 +37,7 @@ def system_prefers_dark():
 
 
 APP_NAME = "Out of Mods"
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.1.2"
 BASE_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
 ASSETS_DIR = os.path.join(getattr(sys, "_MEIPASS", BASE_DIR), "assets")      # logo / icone (embarques dans l'exe par build_launcher.py)
 DATA_DIR = os.path.join(os.environ.get("APPDATA", "."), "OutOfMods")
@@ -112,6 +112,7 @@ class ConfirmDialog(tk.Toplevel):
 class App:
     def __init__(self, root):
         self.root = root
+        root.report_callback_exception = self.on_callback_error      # une erreur de bouton ne doit jamais rester muette (exe sans console)
         root.title("%s %s" % (APP_NAME, APP_VERSION))
         try:
             root.iconbitmap(os.path.join(ASSETS_DIR, "icon.ico"))       # icone de la fenetre (facultative : sans le fichier, icone par defaut)
@@ -237,6 +238,7 @@ class App:
         ttk.Button(row, text=tr("Dossier des mods"), command=self.open_mods_dir).pack(side="left", padx=8)
         ttk.Button(row, text=tr("Choisir le dossier du jeu..."), command=self.choose_game).pack(side="left")
         ttk.Button(row, text="⟳  " + tr("Actualiser"), command=self.refresh).pack(side="right")
+        ttk.Button(row, text="💬  " + tr("Aide / Discord"), command=lambda: webbrowser.open(core.DISCORD_URL)).pack(side="right", padx=(0, 8))
         self.ue_row = ttk.Frame(game)
         self.btn_ue_dl = ttk.Button(self.ue_row, text=tr("Installer UE4SS (telechargement)..."), command=self.ue4ss_download, style="Accent.TButton")
         self.btn_ue_file = ttk.Button(self.ue_row, text=tr("Installer UE4SS depuis un fichier..."), command=self.ue4ss_from_file)
@@ -323,6 +325,15 @@ class App:
         self.log_box.insert("end", text + "\n", level)
         self.log_box.see("end")
         self.log_box.configure(state="disabled")
+
+    def on_callback_error(self, exc, val, tb):
+        import traceback
+        detail = "".join(traceback.format_exception(exc, val, tb))
+        try:
+            self.log("ERREUR : %s" % detail)
+        except Exception:      # noqa: BLE001
+            pass
+        messagebox.showerror(APP_NAME, "%s : %s\n\n(%s)" % (exc.__name__, val, "see the log / voir le journal"))
 
     def log(self, text, level=None):
         import time

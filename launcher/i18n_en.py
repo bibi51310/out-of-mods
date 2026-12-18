@@ -207,4 +207,5 @@ EN = {
     'Echec de la mise a jour : %s': 'Update failed: %s',
     'ECHEC de la mise a jour : %s': 'UPDATE FAILED: %s',
     'Des mises a jour sont disponibles (%d).': 'Updates are available (%d).',
+    'Aide / Discord': 'Help / Discord',
 }

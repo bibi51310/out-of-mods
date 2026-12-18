@@ -25,6 +25,15 @@ Testé sur Out of Ore 0.36.5550 (build Steam 25627989, branche bêta).
 ### Modifié
 - « Départ ici » pose le plan au sol réel, à la position de la lame.
 
+## Out of Mods — 0.1.2 (2026-12-18)
+
+### Corrigé
+- « Installer UE4SS » (téléchargement ou depuis un fichier) échouait sur certains Windows (`argument of type 'NoneType' is not iterable`) : la détection du jeu ouvert lisait mal la sortie de `tasklist`.
+- Les erreurs de boutons s'affichent désormais (boîte de dialogue + journal) au lieu de rester muettes.
+
+### Ajouté
+- Bouton « Aide / Discord ».
+
 ## Out of Mods — 0.1.1 (2026-10-06)
 
 ### Modifié
